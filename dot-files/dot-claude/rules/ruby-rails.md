@@ -7,6 +7,14 @@ paths: ["**/*.rb", "**/*.rake", "**/*.erb", "**/Gemfile", "**/Gemfile.lock"]
 ## Migrations
 
 - Migrations change schema only. Backfills go in a separate, batched, resumable task. Type changes and destructive changes (drop, rename) ship as multi-deploy rollouts: stop using or add the column, backfill, then cut over.
+- Write migrations with the Rails DSL (`add_column`, `add_reference`, `add_index`, `add_foreign_key`), not `execute "ALTER TABLE …"`. Keep raw SQL only for what the DSL can't express. On MySQL 8, `add_column` is already INSTANT and `add_index` takes `algorithm: :inplace`.
+- A change to a small or empty table is one migration, inside `safety_assured` with a comment saying why it's safe, not several files.
+
+## Transactions and locks (MySQL InnoDB)
+
+- Under REPEATABLE READ, the first plain (non-locking) SELECT in a transaction fixes its snapshot: later plain reads miss rows committed after it, even after a lock is taken. Take every lock before any plain read; read the ids you need before the transaction if necessary.
+- Lock by primary key, ordered (`lock.where(id: ids).order(:id)`), never by a secondary-index condition such as a parent id: that takes gap locks, and an insert that locks the parent first then deadlocks with it. Keep one lock order for every writer.
+- Prove it in a spec: capture `sql.active_record` and check that no plain `SELECT` runs between the transaction's start and the first `FOR UPDATE`, and that the lock statement filters by `id`.
 
 ## Associations
 
