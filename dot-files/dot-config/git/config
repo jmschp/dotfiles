@@ -15,7 +15,7 @@
 	# trustctime = false
 	# untrackedCache = true
 	ignorecase = false
-	editor = cursor --wait
+	editor = code --wait
 
 [init]
 	defaultBranch = main
@@ -24,16 +24,16 @@
 	helper = osxkeychain
 
 [diff]
-  tool = cursor
+  tool = vscode
 
-[difftool "cursor"]
-  cmd = cursor --wait --diff $LOCAL $REMOTE
+[difftool "vscode"]
+  cmd = code --wait --diff $LOCAL $REMOTE
 
 [merge]
-  tool = cursor
+  tool = vscode
 
-[mergetool "cursor"]
-  cmd = cursor --wait --merge $REMOTE $LOCAL $BASE $MERGED
+[mergetool "vscode"]
+  cmd = code --wait --merge $REMOTE $LOCAL $BASE $MERGED
 
 [commit]
 	gpgsign = true
