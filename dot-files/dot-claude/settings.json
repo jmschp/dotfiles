@@ -112,6 +112,7 @@
   },
   "enabledPlugins": {
     "ruby-lsp@claude-plugins-official": true,
+    "stripe@anthropic-plugin-directory": true,
     "tower@tower": true
   },
   "voice": {
