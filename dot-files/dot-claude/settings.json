@@ -3,7 +3,9 @@
     "DISABLE_AUTOUPDATER": "1"
   },
   "permissions": {
-    "allow": [],
+    "allow": [
+      "Bash(~/.config/iterm2/it2 session set-var --peer-name Browser user.browserURL:*)"
+    ],
     "defaultMode": "bypassPermissions"
   },
   "hooks": {
