@@ -3,7 +3,9 @@
     "DISABLE_AUTOUPDATER": "1"
   },
   "permissions": {
-    "allow": [],
+    "allow": [
+      "Bash(~/.config/iterm2/it2 session set-var --peer-name Browser user.browserURL:*)"
+    ],
     "defaultMode": "bypassPermissions"
   },
   "hooks": {
@@ -12,7 +14,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -22,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -32,7 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -42,7 +44,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -52,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -62,7 +64,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -72,7 +74,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -82,7 +84,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -92,7 +94,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -102,7 +104,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/jmschp/.config/iterm2/cc-status"
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -110,6 +112,7 @@
   },
   "enabledPlugins": {
     "ruby-lsp@claude-plugins-official": true,
+    "stripe@anthropic-plugin-directory": true,
     "tower@tower": true
   },
   "voice": {
@@ -120,5 +123,6 @@
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "model": "opus"
 }
