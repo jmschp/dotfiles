@@ -68,15 +68,23 @@ ohmyzsh:
 claude-profiles:
 	$(call log,Creating Claude Code profile folders)
 	@if [[ -d "$(HOME)/.claude" && ! -L "$(HOME)/.claude" ]]; then \
+		if [[ -e "$(XDG_CONFIG_HOME)/claude-ln" ]]; then \
+			echo "~/.claude is a folder and $(XDG_CONFIG_HOME)/claude-ln already exists, so moving one into the other would nest it."; \
+			echo "Check $(XDG_CONFIG_HOME)/claude-ln, remove it if it holds only stowed links, then run make claude-profiles again."; \
+			exit 1; \
+		fi; \
 		echo "~/.claude is a folder. Quit every Claude session, then move it once with:"; \
+		echo "  find ~/.claude -maxdepth 3 -type l -lname '*dot-files/dot-claude/*' -delete"; \
 		echo "  mv ~/.claude $(XDG_CONFIG_HOME)/claude-ln && ln -s $(XDG_CONFIG_HOME)/claude-ln ~/.claude"; \
+		echo "  make stow"; \
 		exit 1; \
 	fi
 	@mkdir -p "$(XDG_CONFIG_HOME)/claude-ln" "$(XDG_CONFIG_HOME)/claude-personal"
 	@[[ -L "$(HOME)/.claude" ]] || ln -s "$(XDG_CONFIG_HOME)/claude-ln" "$(HOME)/.claude"
 	$(call done)
 
-stow:
+# Depends on claude-profiles so Stow never creates ~/.config/claude-ln while ~/.claude is still a folder.
+stow: claude-profiles
 	$(call log,Installing dotfiles)
 	@/opt/homebrew/bin/stow --target=$(HOME) --dotfiles --verbose=1 --no-folding --adopt --restow dot-files
 	@/opt/homebrew/bin/stow --target=$(XDG_CONFIG_HOME)/claude-ln --verbose=1 --no-folding --adopt --restow claude
