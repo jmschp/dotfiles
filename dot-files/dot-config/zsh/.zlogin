@@ -1,6 +1,5 @@
 ###### Alias
 alias aliasg='alias | grep'
-alias cur="cursor"
 alias myip="curl https://ipinfo.io/json" # or /ip for plain-text ip
 alias speedtest="curl -s https://raw.githubusercontent.com/sivel/speedtest-cli/master/speedtest.py | python -"
 alias rcdg="bundle exec rdbg --nonstop --open -- ./bin/rails console"

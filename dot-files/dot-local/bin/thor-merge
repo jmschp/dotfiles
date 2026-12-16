@@ -1,0 +1,5 @@
+#!/bin/zsh
+# THOR_MERGE target: opens Thor's proposed file beside the destination in VS Code and waits.
+# Thor up to 1.4 (and the copy vendored in Bundler) runs THOR_MERGE as one program name,
+# so it must be a single path, not "code --wait --diff".
+exec /opt/homebrew/bin/code --wait --diff "$@"

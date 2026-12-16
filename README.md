@@ -11,7 +11,7 @@ My macOS setup, installed with a single `make`. Config files are symlinked into 
 - **mise** with the latest Node LTS, Python 3, Ruby 4 and Rust stable, plus a default gem set (`ruby-lsp`, `rubocop`, ...) installed by a `postinstall` hook on the Ruby entry
 - **Rust** (stable toolchain) via mise, which drives rustup
 - **Claude Code** via mise, from Anthropic's GitHub release tarballs; its self-updater is off and mise auto-updates it instead (`auto_update = true`). The Claude desktop app comes from the Caskfile. My user-level instructions, rules and skills for it are stowed from `dot-files/dot-claude/`; the `gh stack` extension and its skill come from `gh` (`make gh-tools`).
-- **Git** config with GPG-signed commits, Cursor as diff/merge tool and a global ignore file
+- **Git** config with GPG-signed commits, VS Code as editor and diff/merge tool and a global ignore file
 - **AWS CLI** profiles, with credentials prompted for during install
 - **GPG** keys restored from a backup you point to during install
 - **Default applications** per file extension, via [duti](https://github.com/moretension/duti)
