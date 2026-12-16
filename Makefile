@@ -150,6 +150,7 @@ test-stow:
 	test -L "$(XDG_CONFIG_HOME)/git/config"
 	test -L "$(XDG_CONFIG_HOME)/git/hooks/worktree-copy"
 	test -L "$(XDG_CONFIG_HOME)/git/ignore"
+	test -L "$(HOME)/.local/bin/thor-merge"
 	test -L "$(XDG_CONFIG_HOME)/mise/config.toml"
 	test -L "$(XDG_CONFIG_HOME)/mise/miserc.toml"
 	test -L "$(XDG_CONFIG_HOME)/ngrok/ngrok.yml"

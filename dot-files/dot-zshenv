@@ -55,7 +55,7 @@ export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 export EDITOR="code --wait --new-window"
 export PAGER="less"
 export LESS="--chop-long-lines --no-init --quit-if-one-screen --RAW-CONTROL-CHARS"
-export THOR_MERGE="code --wait --diff"
+export THOR_MERGE="$HOME/.local/bin/thor-merge" # one program: older Thor does not split it
 export THOR_DIFF="code --wait --diff"
 
 # Git debugging
