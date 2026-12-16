@@ -1,6 +1,6 @@
 # Personal preferences (all projects)
 
-These are my defaults for every project. A project's own CLAUDE.md, rules and skills win where they differ. Language-specific defaults live in `~/.claude/rules/` and load when matching files are touched.
+These are my defaults for every project. A project's own CLAUDE.md, rules and skills win where they differ. Language-specific defaults live in this profile's `rules/` and load when matching files are touched.
 
 ## Git and GitHub
 

@@ -10,7 +10,7 @@ My macOS setup, installed with a single `make`. Config files are symlinked into 
 - **Zsh** with [Oh My Zsh](https://ohmyz.sh/), a custom `robbyrussell` theme, `zsh-autosuggestions` and `zsh-syntax-highlighting`
 - **mise** with the latest Node LTS, Python 3, Ruby 4 and Rust stable, plus a default gem set (`ruby-lsp`, `rubocop`, ...) installed by a `postinstall` hook on the Ruby entry
 - **Rust** (stable toolchain) via mise, which drives rustup
-- **Claude Code** via mise, from Anthropic's GitHub release tarballs; its self-updater is off and mise auto-updates it instead (`auto_update = true`). The Claude desktop app comes from the Caskfile. My user-level instructions, rules and skills for it are stowed from `dot-files/dot-claude/`; the `gh stack` extension and its skill come from `gh` (`make gh-tools`).
+- **Claude Code** via mise, from Anthropic's GitHub release tarballs; its self-updater is off and mise auto-updates it instead (`auto_update = true`). The Claude desktop app comes from the Caskfile. Two Claude profiles run side by side. The personal one is the default: `claude` and the `Claude Personal` launcher. The LegalNature one is `claude-ln` and the `Claude Work` launcher, with `~/.claude` linking to its folder. Shared instructions, rules and skills are stowed into both from `claude/`; the `gh stack` extension and its skill come from `gh` (`make gh-tools`).
 - **Git** config with GPG-signed commits, VS Code as editor and diff/merge tool and a global ignore file
 - **AWS CLI** profiles, with credentials prompted for during install
 - **GPG** keys restored from a backup you point to during install
@@ -68,6 +68,8 @@ Every step of the install is its own target, so you can rerun just one:
 | `make mise` | Install Node, Python, Ruby, Rust and Claude Code from `~/.config/mise/config.toml` |
 | `make gh-tools` | Install the `gh stack` extension and its Claude Code skill through `gh` (needs `gh auth login` first) |
 | `make duti` | Reapply default applications from `.duti` |
+| `make claude-profiles` | Create the two Claude Code profile folders and the `~/.claude` link (stops if `~/.claude` is still a folder) |
+| `make claude-desktop-launchers` | Build `~/Applications/Claude Personal.app` and `Claude Work.app` |
 | `make aws-credentials` | Configure AWS profiles (prompts for keys) |
 | `make gpg-keys` | Set up `GNUPGHOME` and import a key backup |
 | `make macos` | Run `macos.sh` |
@@ -82,9 +84,10 @@ dot-files/            Stow package; `dot-` prefix becomes `.` in $HOME
     zsh/              .zshrc (Oh My Zsh, plugins, theme) and .zlogin (aliases, PATH)
     git/              config and global ignore
     aws/ irb/ mise/ ngrok/ npm/
-  dot-claude/         becomes ~/.claude (Claude Code user-level CLAUDE.md, rules/, skills/, settings.json)
+    claude-ln/ claude-personal/   each profile's settings.json
   dot-ssh/            becomes ~/.ssh (config only: which key to use for github.com; no keys)
 ohmyzsh-custom/       Stow package targeted at $ZDOTDIR/ohmyzsh/custom (theme)
+claude/               Stow package stowed into both Claude profiles (CLAUDE.md, rules/, skills/)
 homebrew/             Brewfile (formulae) and Caskfile (GUI apps)
 .duti                 file extension -> default app mappings
 macos.sh              `defaults write` settings, grouped by System Settings pane
