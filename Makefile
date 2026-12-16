@@ -62,28 +62,37 @@ ohmyzsh:
 	@sh -c "$$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
 	$(call done)
 
-# Claude Code profiles (see CLAUDE.md): LegalNature in ~/.config/claude-ln, reached as ~/.claude
-# so tools that write to ~/.claude land there, and personal in ~/.config/claude-personal.
-# An existing ~/.claude folder is never moved automatically.
+# Claude Code profiles (see CLAUDE.md): personal in ~/.config/claude-personal, reached as ~/.claude
+# so it is the default everywhere, and LegalNature in ~/.config/claude-ln, chosen with
+# CLAUDE_CONFIG_DIR (claude-ln, Claude Work). An existing ~/.claude is never moved automatically.
 claude-profiles:
 	$(call log,Creating Claude Code profile folders)
 	@if [[ -d "$(HOME)/.claude" && ! -L "$(HOME)/.claude" ]]; then \
-		if [[ -e "$(XDG_CONFIG_HOME)/claude-ln" ]]; then \
-			echo "~/.claude is a folder and $(XDG_CONFIG_HOME)/claude-ln already exists, so moving one into the other would nest it."; \
-			echo "Check $(XDG_CONFIG_HOME)/claude-ln, remove it if it holds only stowed links, then run make claude-profiles again."; \
+		if [[ -e "$(XDG_CONFIG_HOME)/claude-personal" ]]; then \
+			echo "~/.claude is a folder and $(XDG_CONFIG_HOME)/claude-personal already exists, so moving one into the other would nest it."; \
+			echo "Check $(XDG_CONFIG_HOME)/claude-personal, remove it if it holds only stowed links, then run make claude-profiles again."; \
 			exit 1; \
 		fi; \
-		echo "~/.claude is a folder. Quit every Claude session, then move it once with:"; \
+		echo "~/.claude is a folder. Quit every Claude session, then make it the personal profile once with:"; \
 		echo "  find ~/.claude -maxdepth 3 -type l -lname '*dot-files/dot-claude/*' -delete"; \
-		echo "  mv ~/.claude $(XDG_CONFIG_HOME)/claude-ln && ln -s $(XDG_CONFIG_HOME)/claude-ln ~/.claude"; \
+		echo "  mv ~/.claude $(XDG_CONFIG_HOME)/claude-personal && ln -s $(XDG_CONFIG_HOME)/claude-personal ~/.claude"; \
 		echo "  make stow"; \
 		exit 1; \
 	fi
+	@if [[ "$$(readlink "$(HOME)/.claude")" == "$(XDG_CONFIG_HOME)/claude-ln" ]]; then \
+		echo "~/.claude still links to the LegalNature profile (the old default). Quit every Claude session, then swap once with:"; \
+		echo "  mv ~/.claude.json $(XDG_CONFIG_HOME)/claude-ln/.claude.json"; \
+		echo "  [[ -f $(XDG_CONFIG_HOME)/claude-personal/.claude.json ]] && mv $(XDG_CONFIG_HOME)/claude-personal/.claude.json ~/.claude.json"; \
+		echo "  sed -i '' 's#$(HOME)/.claude/#$(XDG_CONFIG_HOME)/claude-ln/#g' $(XDG_CONFIG_HOME)/claude-ln/plugins/*.json"; \
+		echo "  rm ~/.claude && ln -s $(XDG_CONFIG_HOME)/claude-personal ~/.claude"; \
+		echo "then sign both profiles in again: claude /login (personal) and claude-ln /login (LegalNature)."; \
+		exit 1; \
+	fi
 	@mkdir -p "$(XDG_CONFIG_HOME)/claude-ln" "$(XDG_CONFIG_HOME)/claude-personal"
-	@[[ -L "$(HOME)/.claude" ]] || ln -s "$(XDG_CONFIG_HOME)/claude-ln" "$(HOME)/.claude"
+	@[[ -L "$(HOME)/.claude" ]] || ln -s "$(XDG_CONFIG_HOME)/claude-personal" "$(HOME)/.claude"
 	$(call done)
 
-# Depends on claude-profiles so Stow never creates ~/.config/claude-ln while ~/.claude is still a folder.
+# Depends on claude-profiles so Stow never creates the profile folders while ~/.claude is still a folder.
 stow: claude-profiles
 	$(call log,Installing dotfiles)
 	@/opt/homebrew/bin/stow --target=$(HOME) --dotfiles --verbose=1 --no-folding --adopt --restow dot-files
@@ -107,17 +116,18 @@ duti:
 	@/opt/homebrew/bin/duti -v .duti
 	$(call done)
 
-# Two Claude desktop launchers. Claude Personal opens the normal copy (default data folder);
-# Claude Work opens a second copy with its own data folder, so each stays signed in to its
-# own account. Both use `open -n`: a plain `open -a Claude` (the Dock icon) brings forward
-# whichever copy is already running.
+# Two Claude desktop launchers. Claude Personal opens the normal copy (default data folder and
+# the default ~/.claude profile). Claude Work opens a second copy with its own data folder and
+# CLAUDE_CONFIG_DIR set to the LegalNature profile (the app reads it from its own environment
+# for its Code tab), so each stays signed in to its own account. Both use `open -n`: a plain
+# `open -a Claude` (the Dock icon) brings forward whichever copy is already running.
 claude-desktop-launchers:
 ifndef CI
 	$(call log,Building Claude desktop launchers)
 	@mkdir -p "$(HOME)/Applications"
 	@rm -rf "$(HOME)/Applications/Claude Personal.app" "$(HOME)/Applications/Claude Work.app"
 	@/usr/bin/osacompile -o "$(HOME)/Applications/Claude Personal.app" -e 'do shell script "open -n -a /Applications/Claude.app"'
-	@/usr/bin/osacompile -o "$(HOME)/Applications/Claude Work.app" -e 'do shell script "open -n -a /Applications/Claude.app --args --user-data-dir=" & quoted form of (POSIX path of (path to home folder) & "Library/Application Support/Claude-work")'
+	@/usr/bin/osacompile -o "$(HOME)/Applications/Claude Work.app" -e 'do shell script "open -n -a /Applications/Claude.app --env CLAUDE_CONFIG_DIR=$(XDG_CONFIG_HOME)/claude-ln --args --user-data-dir=" & quoted form of (POSIX path of (path to home folder) & "Library/Application Support/Claude-work")'
 	@for app in "Claude Personal" "Claude Work"; do \
 		cp -f /Applications/Claude.app/Contents/Resources/electron.icns "$(HOME)/Applications/$$app.app/Contents/Resources/applet.icns"; \
 		rm -f "$(HOME)/Applications/$$app.app/Contents/Resources/Assets.car"; \
@@ -138,7 +148,7 @@ gh-tools:
 	@if /opt/homebrew/bin/gh auth status >/dev/null 2>&1; then \
 		/opt/homebrew/bin/gh extension list | grep -q "github/gh-stack" || /opt/homebrew/bin/gh extension install github/gh-stack; \
 		/opt/homebrew/bin/gh skill install github/gh-stack gh-stack --agent claude-code --scope user --force; \
-		/opt/homebrew/bin/gh skill install github/gh-stack gh-stack --dir "$(XDG_CONFIG_HOME)/claude-personal/skills" --force; \
+		/opt/homebrew/bin/gh skill install github/gh-stack gh-stack --dir "$(XDG_CONFIG_HOME)/claude-ln/skills" --force; \
 	else \
 		echo "gh is not signed in; run \`gh auth login\` and then \`make gh-tools\`"; \
 	fi
@@ -235,7 +245,7 @@ test-claude-launchers:
 ifndef CI
 	$(call log,Testing Claude desktop launchers)
 	@/usr/bin/codesign --verify "$(HOME)/Applications/Claude Personal.app" "$(HOME)/Applications/Claude Work.app"
-	@grep -q "Claude-work" "$(HOME)/Applications/Claude Work.app/Contents/Resources/Scripts/main.scpt" || /usr/bin/osadecompile "$(HOME)/Applications/Claude Work.app/Contents/Resources/Scripts/main.scpt" | grep -q "Claude-work"
+	@/usr/bin/osadecompile "$(HOME)/Applications/Claude Work.app/Contents/Resources/Scripts/main.scpt" | grep -q "CLAUDE_CONFIG_DIR=$(XDG_CONFIG_HOME)/claude-ln --args --user-data-dir="
 	$(call done)
 endif
 

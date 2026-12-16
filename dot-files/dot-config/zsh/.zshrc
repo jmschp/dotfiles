@@ -122,14 +122,7 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-# Claude Code profiles: the personal account by default, LegalNature with claude-ln.
-# ~/.claude links to ~/.config/claude-ln, so tools that write to ~/.claude (LegalNature
-# devtools, their update job) keep landing in the LegalNature profile. Inside a Claude Code
-# session (CLAUDECODE is set) `claude` keeps that session's profile. Defined here, not in
-# .zlogin, so every interactive shell has them: without them `claude` would silently run
-# the LegalNature profile.
-claude() {
-  if [[ -n $CLAUDECODE ]]; then command claude "$@"; return; fi
-  CLAUDE_CONFIG_DIR="$XDG_CONFIG_HOME/claude-personal" command claude "$@"
-}
-claude-ln() { (unset CLAUDE_CONFIG_DIR; command claude "$@") }
+# Claude Code profiles: ~/.claude links to ~/.config/claude-personal, so plain `claude` (and
+# anything else that doesn't choose a profile) uses the personal account. claude-ln runs the
+# LegalNature profile; a `claude` started inside it inherits CLAUDE_CONFIG_DIR and stays there.
+claude-ln() { CLAUDE_CONFIG_DIR="$XDG_CONFIG_HOME/claude-ln" command claude "$@" }
