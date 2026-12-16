@@ -14,7 +14,7 @@ My macOS setup, installed with a single `make`. Config files are symlinked into 
 - **Git** config with GPG-signed commits, VS Code as editor and diff/merge tool and a global ignore file
 - **AWS CLI** profiles, with credentials prompted for during install
 - **GPG** keys restored from a backup you point to during install
-- **Default applications** per file extension, via [duti](https://github.com/moretension/duti) and `set-default-apps.swift` (macOS asks you to confirm each change)
+- **Default applications** per file extension, via [duti](https://github.com/moretension/duti)
 - **ngrok**, **irb** and **npm** configs
 
 ## Installation
@@ -88,7 +88,6 @@ ohmyzsh-custom/       Stow package targeted at $ZDOTDIR/ohmyzsh/custom (theme)
 homebrew/             Brewfile (formulae) and Caskfile (GUI apps)
 .duti                 file extension -> default app mappings
 macos.sh              `defaults write` settings, grouped by System Settings pane
-set-default-apps.swift  sets the `.duti` types duti can't (dynamic types, all roles)
 Makefile              the installer
 ```
 
