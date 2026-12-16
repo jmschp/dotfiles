@@ -27,16 +27,6 @@ gsweep() {
   echo
   git remote prune origin
 }
-
-# Claude Code profiles: the personal account by default, LegalNature with claude-ln.
-# ~/.claude links to ~/.config/claude-ln, so tools that write to ~/.claude (LegalNature
-# devtools, their update job) keep landing in the LegalNature profile. Inside a Claude Code
-# session (CLAUDECODE is set) `claude` keeps that session's profile.
-claude() {
-  if [[ -n $CLAUDECODE ]]; then command claude "$@"; return; fi
-  CLAUDE_CONFIG_DIR="$XDG_CONFIG_HOME/claude-personal" command claude "$@"
-}
-claude-ln() { (unset CLAUDE_CONFIG_DIR; command claude "$@") }
 ###### Functions
 
 ###### PATH
