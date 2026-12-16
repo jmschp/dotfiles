@@ -82,7 +82,7 @@ duti:
 	$(call log,Setting default applications)
 	@/opt/homebrew/bin/duti -v .duti
 ifndef CI
-	@swift set-default-apps.swift .duti
+	-@swift set-default-apps.swift .duti
 endif
 	$(call done)
 
