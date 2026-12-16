@@ -10,7 +10,7 @@ define done
 @printf "\033[1;32m==> Done\033[0m\n"
 endef
 
-all: sudo xdg_specs brew stow ohmyzsh stow-ohmyzsh-custom ohmyzsh-plugins duti mise gh-tools aws-credentials gpg-keys
+all: sudo xdg_specs brew claude-profiles stow ohmyzsh stow-ohmyzsh-custom ohmyzsh-plugins duti claude-desktop-launchers mise gh-tools aws-credentials gpg-keys
 
 sudo:
 ifndef CI
@@ -62,9 +62,25 @@ ohmyzsh:
 	@sh -c "$$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
 	$(call done)
 
+# Claude Code profiles (see CLAUDE.md): LegalNature in ~/.config/claude-ln, reached as ~/.claude
+# so tools that write to ~/.claude land there, and personal in ~/.config/claude-personal.
+# An existing ~/.claude folder is never moved automatically.
+claude-profiles:
+	$(call log,Creating Claude Code profile folders)
+	@if [[ -d "$(HOME)/.claude" && ! -L "$(HOME)/.claude" ]]; then \
+		echo "~/.claude is a folder. Quit every Claude session, then move it once with:"; \
+		echo "  mv ~/.claude $(XDG_CONFIG_HOME)/claude-ln && ln -s $(XDG_CONFIG_HOME)/claude-ln ~/.claude"; \
+		exit 1; \
+	fi
+	@mkdir -p "$(XDG_CONFIG_HOME)/claude-ln" "$(XDG_CONFIG_HOME)/claude-personal"
+	@[[ -L "$(HOME)/.claude" ]] || ln -s "$(XDG_CONFIG_HOME)/claude-ln" "$(HOME)/.claude"
+	$(call done)
+
 stow:
 	$(call log,Installing dotfiles)
 	@/opt/homebrew/bin/stow --target=$(HOME) --dotfiles --verbose=1 --no-folding --adopt --restow dot-files
+	@/opt/homebrew/bin/stow --target=$(XDG_CONFIG_HOME)/claude-ln --verbose=1 --no-folding --adopt --restow claude
+	@/opt/homebrew/bin/stow --target=$(XDG_CONFIG_HOME)/claude-personal --verbose=1 --no-folding --adopt --restow claude
 	$(call done)
 
 stow-ohmyzsh-custom:
@@ -83,6 +99,26 @@ duti:
 	@/opt/homebrew/bin/duti -v .duti
 	$(call done)
 
+# Two Claude desktop launchers. Claude Personal opens the normal copy (default data folder);
+# Claude Work opens a second copy with its own data folder, so each stays signed in to its
+# own account. Both use `open -n`: a plain `open -a Claude` (the Dock icon) brings forward
+# whichever copy is already running.
+claude-desktop-launchers:
+ifndef CI
+	$(call log,Building Claude desktop launchers)
+	@mkdir -p "$(HOME)/Applications"
+	@rm -rf "$(HOME)/Applications/Claude Personal.app" "$(HOME)/Applications/Claude Work.app"
+	@/usr/bin/osacompile -o "$(HOME)/Applications/Claude Personal.app" -e 'do shell script "open -n -a /Applications/Claude.app"'
+	@/usr/bin/osacompile -o "$(HOME)/Applications/Claude Work.app" -e 'do shell script "open -n -a /Applications/Claude.app --args --user-data-dir=" & quoted form of (POSIX path of (path to home folder) & "Library/Application Support/Claude-work")'
+	@for app in "Claude Personal" "Claude Work"; do \
+		cp -f /Applications/Claude.app/Contents/Resources/electron.icns "$(HOME)/Applications/$$app.app/Contents/Resources/applet.icns"; \
+		rm -f "$(HOME)/Applications/$$app.app/Contents/Resources/Assets.car"; \
+		/usr/bin/codesign --force --sign - "$(HOME)/Applications/$$app.app" 2>/dev/null; \
+		touch "$(HOME)/Applications/$$app.app"; \
+	done
+	$(call done)
+endif
+
 mise:
 	$(call log,Installing Node LTS / Python 3 / Ruby 4 / Rust stable / Claude Code with mise)
 	@/opt/homebrew/bin/mise install
@@ -94,6 +130,7 @@ gh-tools:
 	@if /opt/homebrew/bin/gh auth status >/dev/null 2>&1; then \
 		/opt/homebrew/bin/gh extension list | grep -q "github/gh-stack" || /opt/homebrew/bin/gh extension install github/gh-stack; \
 		/opt/homebrew/bin/gh skill install github/gh-stack gh-stack --agent claude-code --scope user --force; \
+		/opt/homebrew/bin/gh skill install github/gh-stack gh-stack --dir "$(XDG_CONFIG_HOME)/claude-personal/skills" --force; \
 	else \
 		echo "gh is not signed in; run \`gh auth login\` and then \`make gh-tools\`"; \
 	fi
@@ -139,7 +176,7 @@ macos:
 
 # Tests
 
-test-all: test-stow test-mise-tools test-gh-tools test-aws-credentials test-gpg
+test-all: test-stow test-mise-tools test-gh-tools test-aws-credentials test-gpg test-claude-launchers
 
 test-stow:
 	$(call log,Testing dotfiles)
@@ -155,11 +192,12 @@ test-stow:
 	test -L "$(XDG_CONFIG_HOME)/zsh/.zlogin"
 	test -L "$(HOME)/.zshenv"
 	test -L "$(HOME)/.ssh/config"
-	test -L "$(HOME)/.claude/CLAUDE.md"
-	test -L "$(HOME)/.claude/settings.json"
-	test -L "$(HOME)/.claude/rules/ruby-rails.md"
-	test -L "$(HOME)/.claude/rules/vue-nuxt.md"
-	test -L "$(HOME)/.claude/skills/dependency-updates/SKILL.md"
+	test -L "$(HOME)/.claude"
+	@for profile in claude-ln claude-personal; do \
+		for f in CLAUDE.md settings.json rules/ruby-rails.md rules/vue-nuxt.md skills/dependency-updates/SKILL.md; do \
+			test -L "$(XDG_CONFIG_HOME)/$$profile/$$f" || { echo "missing link: $$profile/$$f"; exit 1; }; \
+		done; \
+	done
 	test -L "$(XDG_CONFIG_HOME)/zsh/ohmyzsh/custom/themes/robbyrussell-custom.zsh-theme"
 	$(call done)
 
@@ -181,8 +219,17 @@ test-mise-tools:
 test-gh-tools:
 	$(call log,Testing gh extensions and agent skills)
 	@/opt/homebrew/bin/gh extension list | grep -q "github/gh-stack"
-	@test -f "$(HOME)/.claude/skills/gh-stack/SKILL.md"
+	@test -f "$(XDG_CONFIG_HOME)/claude-ln/skills/gh-stack/SKILL.md"
+	@test -f "$(XDG_CONFIG_HOME)/claude-personal/skills/gh-stack/SKILL.md"
 	$(call done)
+
+test-claude-launchers:
+ifndef CI
+	$(call log,Testing Claude desktop launchers)
+	@/usr/bin/codesign --verify "$(HOME)/Applications/Claude Personal.app" "$(HOME)/Applications/Claude Work.app"
+	@grep -q "Claude-work" "$(HOME)/Applications/Claude Work.app/Contents/Resources/Scripts/main.scpt" || /usr/bin/osadecompile "$(HOME)/Applications/Claude Work.app/Contents/Resources/Scripts/main.scpt" | grep -q "Claude-work"
+	$(call done)
+endif
 
 test-aws-credentials:
 	$(call log,Testing AWS credentials)
