@@ -40,6 +40,7 @@ com.microsoft.VSCode .map editor
 com.microsoft.VSCode .md editor
 com.microsoft.VSCode .mdx editor
 com.microsoft.VSCode .mjs editor
+# .mts is also macOS's AVCHD video type: camera .mts videos open in VS Code too. TypeScript wins here.
 com.microsoft.VSCode .mts editor
 com.microsoft.VSCode .n editor
 com.microsoft.VSCode .path editor
@@ -52,6 +53,7 @@ com.microsoft.VSCode .snap editor
 com.microsoft.VSCode .svelte editor
 com.microsoft.VSCode .svg editor
 com.microsoft.VSCode .toml editor
+# .ts is also macOS's MPEG-2 transport stream type: .ts videos open in VS Code too. TypeScript wins here.
 com.microsoft.VSCode .ts editor
 com.microsoft.VSCode .tsv editor
 com.microsoft.VSCode .tsx editor
