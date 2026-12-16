@@ -107,7 +107,8 @@ duti:
 	@/opt/homebrew/bin/duti -v .duti
 	$(call done)
 
-# Two Claude desktop launchers. Claude Personal opens the normal copy (default data folder);
+# Two Claude desktop launchers. Claude Personal opens the normal copy (default data folder) with
+# CLAUDE_CONFIG_DIR set, so its Code tab uses the personal profile (the app reads its own environment);
 # Claude Work opens a second copy with its own data folder, so each stays signed in to its
 # own account. Both use `open -n`: a plain `open -a Claude` (the Dock icon) brings forward
 # whichever copy is already running.
@@ -116,7 +117,7 @@ ifndef CI
 	$(call log,Building Claude desktop launchers)
 	@mkdir -p "$(HOME)/Applications"
 	@rm -rf "$(HOME)/Applications/Claude Personal.app" "$(HOME)/Applications/Claude Work.app"
-	@/usr/bin/osacompile -o "$(HOME)/Applications/Claude Personal.app" -e 'do shell script "open -n -a /Applications/Claude.app"'
+	@/usr/bin/osacompile -o "$(HOME)/Applications/Claude Personal.app" -e 'do shell script "open -n -a /Applications/Claude.app --env CLAUDE_CONFIG_DIR=$(XDG_CONFIG_HOME)/claude-personal"'
 	@/usr/bin/osacompile -o "$(HOME)/Applications/Claude Work.app" -e 'do shell script "open -n -a /Applications/Claude.app --args --user-data-dir=" & quoted form of (POSIX path of (path to home folder) & "Library/Application Support/Claude-work")'
 	@for app in "Claude Personal" "Claude Work"; do \
 		cp -f /Applications/Claude.app/Contents/Resources/electron.icns "$(HOME)/Applications/$$app.app/Contents/Resources/applet.icns"; \
@@ -235,6 +236,7 @@ test-claude-launchers:
 ifndef CI
 	$(call log,Testing Claude desktop launchers)
 	@/usr/bin/codesign --verify "$(HOME)/Applications/Claude Personal.app" "$(HOME)/Applications/Claude Work.app"
+	@/usr/bin/osadecompile "$(HOME)/Applications/Claude Personal.app/Contents/Resources/Scripts/main.scpt" | grep -q "CLAUDE_CONFIG_DIR=$(XDG_CONFIG_HOME)/claude-personal"
 	@grep -q "Claude-work" "$(HOME)/Applications/Claude Work.app/Contents/Resources/Scripts/main.scpt" || /usr/bin/osadecompile "$(HOME)/Applications/Claude Work.app/Contents/Resources/Scripts/main.scpt" | grep -q "Claude-work"
 	$(call done)
 endif
