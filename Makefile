@@ -79,16 +79,22 @@ claude-profiles:
 		echo "  make stow"; \
 		exit 1; \
 	fi
-	@if [[ "$$(readlink "$(HOME)/.claude")" == "$(XDG_CONFIG_HOME)/claude-ln" ]]; then \
-		echo "~/.claude still links to the LegalNature profile (the old default). Quit every Claude session, then swap once with:"; \
-		echo "  mv ~/.claude.json $(XDG_CONFIG_HOME)/claude-ln/.claude.json"; \
-		echo "  [[ -f $(XDG_CONFIG_HOME)/claude-personal/.claude.json ]] && mv $(XDG_CONFIG_HOME)/claude-personal/.claude.json ~/.claude.json"; \
-		echo "  sed -i '' 's#$(HOME)/.claude/#$(XDG_CONFIG_HOME)/claude-ln/#g' $(XDG_CONFIG_HOME)/claude-ln/plugins/*.json"; \
-		echo "  rm ~/.claude && ln -s $(XDG_CONFIG_HOME)/claude-personal ~/.claude"; \
-		echo "then sign both profiles in again: claude /login (personal) and claude-ln /login (LegalNature)."; \
+	@mkdir -p "$(XDG_CONFIG_HOME)/claude-ln" "$(XDG_CONFIG_HOME)/claude-personal"
+	@if [[ -L "$(HOME)/.claude" && ! "$(HOME)/.claude" -ef "$(XDG_CONFIG_HOME)/claude-personal" ]]; then \
+		echo "~/.claude links to $$(readlink "$(HOME)/.claude"), not the personal profile."; \
+		if [[ "$(HOME)/.claude" -ef "$(XDG_CONFIG_HOME)/claude-ln" ]]; then \
+			echo "That is the LegalNature profile (the old default). Quit every Claude session, then swap once with:"; \
+			echo "  mv ~/.claude.json $(XDG_CONFIG_HOME)/claude-ln/.claude.json"; \
+			echo "  [[ -f $(XDG_CONFIG_HOME)/claude-personal/.claude.json ]] && mv $(XDG_CONFIG_HOME)/claude-personal/.claude.json ~/.claude.json"; \
+			echo "  sed -i '' 's#$(HOME)/.claude/#$(XDG_CONFIG_HOME)/claude-ln/#g' $(XDG_CONFIG_HOME)/claude-ln/plugins/*.json"; \
+			echo "  rm ~/.claude && ln -s $(XDG_CONFIG_HOME)/claude-personal ~/.claude"; \
+			echo "then sign both profiles in again: claude /login (personal) and claude-ln /login (LegalNature)."; \
+			echo "Finish background jobs first: claude-ln/daemon and claude-ln/jobs keep ~/.claude paths, which then lead to personal."; \
+		else \
+			echo "Point it at the personal profile: rm ~/.claude && ln -s $(XDG_CONFIG_HOME)/claude-personal ~/.claude"; \
+		fi; \
 		exit 1; \
 	fi
-	@mkdir -p "$(XDG_CONFIG_HOME)/claude-ln" "$(XDG_CONFIG_HOME)/claude-personal"
 	@[[ -L "$(HOME)/.claude" ]] || ln -s "$(XDG_CONFIG_HOME)/claude-personal" "$(HOME)/.claude"
 	$(call done)
 
@@ -210,7 +216,7 @@ test-stow:
 	test -L "$(XDG_CONFIG_HOME)/zsh/.zlogin"
 	test -L "$(HOME)/.zshenv"
 	test -L "$(HOME)/.ssh/config"
-	test -L "$(HOME)/.claude"
+	test "$(HOME)/.claude" -ef "$(XDG_CONFIG_HOME)/claude-personal"
 	@for profile in claude-ln claude-personal; do \
 		for f in CLAUDE.md settings.json rules/ruby-rails.md rules/vue-nuxt.md skills/dependency-updates/SKILL.md; do \
 			test -L "$(XDG_CONFIG_HOME)/$$profile/$$f" || { echo "missing link: $$profile/$$f"; exit 1; }; \
