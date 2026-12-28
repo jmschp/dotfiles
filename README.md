@@ -73,7 +73,7 @@ Every step of the install is its own target, so you can rerun just one:
 | `make aws-credentials` | Configure AWS profiles (prompts for keys) |
 | `make gpg-keys` | Set up `GNUPGHOME` and import a key backup |
 | `make macos` | Run `macos.sh` |
-| `make test-all` | Verify the install (symlinks, mise tools and gems, AWS credentials, GPG permissions) |
+| `make test-all` | Verify the install (symlinks, mise tools and gems, the gh extension and skills, AWS credentials, GPG permissions, the Claude desktop launchers) |
 
 ## Repository layout
 

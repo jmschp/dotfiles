@@ -59,9 +59,9 @@ export THOR_MERGE="$HOME/.local/bin/thor-merge" # one program: older Thor does n
 export THOR_DIFF="code --wait --diff"
 
 # Git debugging
-# export GIT_CURL_VERBOSE=/Users/a0830202/git.log
-# export GIT_TRACE=/Users/a0830202/git.log
-# export GIT_TRACE_PACK_ACCESS=/Users/a0830202/git.log
-# export GIT_TRACE_PACKET=/Users/a0830202/git.log
-# export GIT_TRACE_PERFORMANCE=/Users/a0830202/git.log
-# export GIT_TRACE_SETUP=/Users/a0830202/git.log
+# export GIT_CURL_VERBOSE=1
+# export GIT_TRACE="$XDG_STATE_HOME/git.log"
+# export GIT_TRACE_PACK_ACCESS="$XDG_STATE_HOME/git.log"
+# export GIT_TRACE_PACKET="$XDG_STATE_HOME/git.log"
+# export GIT_TRACE_PERFORMANCE="$XDG_STATE_HOME/git.log"
+# export GIT_TRACE_SETUP="$XDG_STATE_HOME/git.log"
