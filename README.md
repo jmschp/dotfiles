@@ -84,7 +84,7 @@ dot-files/            Stow package; `dot-` prefix becomes `.` in $HOME
     zsh/              .zshrc (Oh My Zsh, plugins, theme) and .zlogin (aliases, PATH)
     git/              config and global ignore
     aws/ irb/ mise/ ngrok/ npm/
-    claude-ln/ claude-personal/   each profile's settings.json
+    claude-ln/ claude-personal/   each profile's settings.json; claude-ln/rules/ loads LegalNature's team guidance
   dot-ssh/            becomes ~/.ssh (config only: which key to use for github.com; no keys)
 ohmyzsh-custom/       Stow package targeted at $ZDOTDIR/ohmyzsh/custom (theme)
 claude/               Stow package stowed into both Claude profiles (CLAUDE.md, rules/, skills/)
