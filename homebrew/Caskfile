@@ -1,7 +1,6 @@
 # Caskfile list packages cask
 
 cask 'arduino-ide'
-cask 'chatgpt'
 cask 'claude'
 cask 'clickup'
 cask 'cyberduck'
