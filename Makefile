@@ -226,6 +226,7 @@ test-stow:
 			test -L "$(XDG_CONFIG_HOME)/$$profile/$$f" || { echo "missing link: $$profile/$$f"; exit 1; }; \
 		done; \
 	done
+	test -L "$(XDG_CONFIG_HOME)/claude-ln/rules/legalnature.md"
 	test -L "$(XDG_CONFIG_HOME)/zsh/ohmyzsh/custom/themes/robbyrussell-custom.zsh-theme"
 	$(call done)
 
