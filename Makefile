@@ -57,9 +57,11 @@ ifndef CI
 	$(call done)
 endif
 
+# Skipped when already installed: the installer exits 1 if its folder exists, and git clone
+# fails on a non-empty folder, so a second `make` would stop here.
 ohmyzsh:
 	$(call log,Installing Oh My Zsh)
-	@sh -c "$$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+	@[[ -d "$(ZDOTDIR)/ohmyzsh" ]] || sh -c "$$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
 	$(call done)
 
 # Claude Code profiles (see CLAUDE.md): personal in ~/.config/claude-personal, reached as ~/.claude
@@ -113,8 +115,8 @@ stow-ohmyzsh-custom:
 
 ohmyzsh-plugins:
 	$(call log,Installing zsh-autosuggestions and zsh-syntax-highlighting plugins)
-	@git clone https://github.com/zsh-users/zsh-autosuggestions $(ZDOTDIR)/ohmyzsh/custom/plugins/zsh-autosuggestions
-	@git clone https://github.com/zsh-users/zsh-syntax-highlighting.git $(ZDOTDIR)/ohmyzsh/custom/plugins/zsh-syntax-highlighting
+	@[[ -d "$(ZDOTDIR)/ohmyzsh/custom/plugins/zsh-autosuggestions" ]] || git clone https://github.com/zsh-users/zsh-autosuggestions "$(ZDOTDIR)/ohmyzsh/custom/plugins/zsh-autosuggestions"
+	@[[ -d "$(ZDOTDIR)/ohmyzsh/custom/plugins/zsh-syntax-highlighting" ]] || git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$(ZDOTDIR)/ohmyzsh/custom/plugins/zsh-syntax-highlighting"
 	$(call done)
 
 duti:
@@ -208,10 +210,12 @@ test-stow:
 	test -L "$(XDG_CONFIG_HOME)/git/config"
 	test -L "$(XDG_CONFIG_HOME)/git/hooks/worktree-copy"
 	test -L "$(XDG_CONFIG_HOME)/git/ignore"
+	test -L "$(XDG_CONFIG_HOME)/irb/irbrc"
 	test -L "$(HOME)/.local/bin/thor-merge"
 	test -L "$(XDG_CONFIG_HOME)/mise/config.toml"
 	test -L "$(XDG_CONFIG_HOME)/mise/miserc.toml"
 	test -L "$(XDG_CONFIG_HOME)/ngrok/ngrok.yml"
+	test -L "$(XDG_CONFIG_HOME)/npm/npmrc"
 	test -L "$(XDG_CONFIG_HOME)/zsh/.zshrc"
 	test -L "$(XDG_CONFIG_HOME)/zsh/.zlogin"
 	test -L "$(HOME)/.zshenv"
