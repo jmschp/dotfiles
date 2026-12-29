@@ -164,24 +164,27 @@ gh-tools:
 
 aws-credentials: aws-credentials-arqshoah aws-credentials-legado
 
+# Prompts use zsh's `read "name?prompt"`: in zsh, `read -p` reads from a coprocess, not a prompt.
+# The secret is read with -s so it is not echoed.
 aws-credentials-arqshoah:
 	$(call log,Configuring AWS credentials for Arqshoah)
-	@[[ -n $$aws_access_key_id ]] || read -rp "Enter AWS Access Key ID for Arqshoah: " aws_access_key_id; \
-	/opt/homebrew/bin/aws configure set aws_access_key_id $$aws_access_key_id --profile arqshoah;
+	@[[ -n $$aws_access_key_id ]] || read -r "aws_access_key_id?Enter AWS Access Key ID for Arqshoah: "; \
+	/opt/homebrew/bin/aws configure set aws_access_key_id "$$aws_access_key_id" --profile arqshoah
 
-	@[[ -n $$aws_secret_access_key ]] || read -rp "Enter AWS Secret Access Key for Arqshoah: " aws_secret_access_key; \
-	/opt/homebrew/bin/aws configure set aws_secret_access_key $$aws_secret_access_key --profile arqshoah
+	@[[ -n $$aws_secret_access_key ]] || { read -rs "aws_secret_access_key?Enter AWS Secret Access Key for Arqshoah: "; echo; }; \
+	/opt/homebrew/bin/aws configure set aws_secret_access_key "$$aws_secret_access_key" --profile arqshoah
 	$(call done)
 
 aws-credentials-legado:
 	$(call log,Configuring AWS credentials for Legado)
-	@[[ -n $$aws_access_key_id ]] || read -rp "Enter AWS Access Key ID for Legado: " aws_access_key_id; \
-	/opt/homebrew/bin/aws configure set aws_access_key_id $$aws_access_key_id --profile legado;
+	@[[ -n $$aws_access_key_id ]] || read -r "aws_access_key_id?Enter AWS Access Key ID for Legado: "; \
+	/opt/homebrew/bin/aws configure set aws_access_key_id "$$aws_access_key_id" --profile legado
 
-	@[[ -n $$aws_secret_access_key ]] || read -rp "Enter AWS Secret Access Key for Legado: " aws_secret_access_key; \
-	/opt/homebrew/bin/aws configure set aws_secret_access_key $$aws_secret_access_key --profile legado;
+	@[[ -n $$aws_secret_access_key ]] || { read -rs "aws_secret_access_key?Enter AWS Secret Access Key for Legado: "; echo; }; \
+	/opt/homebrew/bin/aws configure set aws_secret_access_key "$$aws_secret_access_key" --profile legado
 	$(call done)
 
+# ${~path_to_gpg_key} expands a ~ typed at the prompt (a quoted read leaves it literal).
 gpg-keys:
 	$(call log,Setup GPG keys)
 	@mkdir -p $(GNUPGHOME)
@@ -189,8 +192,8 @@ gpg-keys:
 	@find $(GNUPGHOME) -type f -exec chmod 600 {} \;
 	@find $(GNUPGHOME) -type d -exec chmod 700 {} \;
 ifndef CI
-	@read -rp "Enter path to GPG key backup: " path_to_gpg_key; \
-	/opt/homebrew/bin/gpg --import-options restore --import $$path_to_gpg_key
+	@read -r "path_to_gpg_key?Enter path to GPG key backup: "; \
+	/opt/homebrew/bin/gpg --import-options restore --import $${~path_to_gpg_key}
 endif
 	$(call done)
 
