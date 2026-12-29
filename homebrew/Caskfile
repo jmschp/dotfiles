@@ -1,7 +1,6 @@
 # Caskfile list packages cask
 
 cask 'arduino-ide'
-cask 'chatgpt'
 cask 'claude'
 cask 'clickup'
 cask 'cyberduck'
@@ -16,6 +15,7 @@ cask 'google-chrome'
 cask 'google-drive'
 cask 'iterm2'
 cask 'logi-options+'
+cask 'ngrok'
 cask 'postman'
 cask 'slack'
 cask 'tor-browser'
