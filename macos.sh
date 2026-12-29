@@ -1,6 +1,10 @@
+#!/bin/zsh
+# macOS preferences, run by `make macos`. Some take effect only after logging out or restarting.
+
 COMPUTER_NAME="jmschp-macbook"
 
-osascript -e 'tell application "System Preferences" to quit'
+# Quit System Settings so it doesn't overwrite the changes below.
+osascript -e 'tell application "System Settings" to quit'
 
 # Ask for the administrator password upfront
 sudo -v
@@ -8,7 +12,7 @@ sudo -v
 # Keep-alive: update existing `sudo` time stamp until this script has finished
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
-# Set computer name (as done via System Preferences → Sharing)
+# Set computer name (as done via System Settings → General → Sharing)
 sudo scutil --set ComputerName "$COMPUTER_NAME"
 sudo scutil --set HostName "$COMPUTER_NAME"
 sudo scutil --set LocalHostName "$COMPUTER_NAME"
@@ -50,15 +54,6 @@ defaults write com.apple.dock show-process-indicators -bool true
 defaults write com.apple.dock autohide -bool true
 
 # Show suggested and recent apps in Dock
-# Set default path for new windows.
-# Computer     : `PfCm`
-# Volume       : `PfVo`
-# $HOME        : `PfHm`
-# Desktop      : `PfDe`
-# Documents    : `PfDo`
-# All My Files : `PfAF`
-# Other…       : `PfLo`
-# For other paths, use `PfLo` and `file:///full/path/here/`
 defaults delete com.apple.Dock recent-apps
 defaults write com.apple.Dock show-recents -bool false
 
@@ -75,10 +70,10 @@ defaults write com.apple.dock expose-group-apps -bool true
 # Keyboard                     #
 #################################
 
-# Keyboard > Delay until repeat
+# Keyboard > Key repeat rate
 defaults write -globalDomain KeyRepeat -int 2
 
-# Keyboard > Key repeat rate
+# Keyboard > Delay until repeat
 defaults write -globalDomain InitialKeyRepeat -int 15
 
 ###############################################################################
@@ -102,6 +97,14 @@ defaults write com.apple.iCal "Show Week Numbers" -bool true
 ###############################################################################
 
 # New finder window show
+# Computer     : `PfCm`
+# Volume       : `PfVo`
+# $HOME        : `PfHm`
+# Desktop      : `PfDe`
+# Documents    : `PfDo`
+# All My Files : `PfAF`
+# Other…       : `PfLo`
+# For other paths, use `PfLo` and `file:///full/path/here/`
 defaults write com.apple.finder NewWindowTarget -string "PfHm"
 
 # Remove items from trash after 30 days
